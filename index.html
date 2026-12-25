@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Ktolé Cartão">
+<meta name="theme-color" content="#0333c0"><link rel="apple-touch-icon" href="icone-ktole.png"><link rel="icon" href="icone-ktole.png">
+<title>Simulador de cartão Ktolé</title>
+<meta name="claude:search" content="Simulador de maquininha de cartão da Ktolé Eletromóveis. A pessoa digita um valor, escolhe Visa/Master ou Elo e vê, no Pix, no débito e de 1x a 21x, quanto recebe e quanto precisa passar para receber o valor líquido. Logo grande sob luz no topo, fundo azul royal, valores em branco pérola e dourado metálico, com brilhos, números animados e teclado numérico próprio com botão OK. Também chamado de calculadora de taxas ou calculadora de parcelas.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--fd:#0333c0;--nv:#04124f;--mu:#c9d6ff;
+--ouro:linear-gradient(158deg,#fff79a 0%,#ffe52e 20%,#fdbd03 50%,#ffe22a 70%,#f39f00 100%);
+--aro:linear-gradient(120deg,#fff79a,#fdc103 22%,#b85400 44%,#fff25c 60%,#f39f00 80%,#fff79a)}
+html{background:var(--fd)}*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:var(--fd);color:#fff;font:500 16px/1.4 Montserrat,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,p{margin:0}button,input{font:inherit;color:inherit}.w{width:min(720px,100% - 32px);margin-inline:auto}
+:focus-visible{outline:3px solid #ffe52e;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.palco{position:relative;overflow:hidden;text-align:center;padding:calc(20px + env(safe-area-inset-top,0px)) 16px 66px;background:linear-gradient(0deg,#0333c0 0,#0333c0 40px,#0333c000 96px),radial-gradient(ellipse min(300px,78vw) 190px at 50% calc(124px + env(safe-area-inset-top,0px)),#fff 0%,#fff 52%,#dfe9ff 70%,#7ea4ff 92%,#2f66f5 120%,#0333c0 185%)}
+.logo{position:relative;width:min(272px,68vw);aspect-ratio:900/704;margin:auto;animation:sobe .8s cubic-bezier(.2,.9,.25,1.12) both}
+.logo img{display:block;width:100%;height:100%}
+.luz{position:absolute;inset:0;overflow:hidden;-webkit-mask:url(logo-ktole.webp) center/100% 100% no-repeat;mask:url(logo-ktole.webp) center/100% 100% no-repeat}
+.luz::before{content:"";position:absolute;top:-20%;bottom:-20%;left:0;width:34%;background:linear-gradient(90deg,transparent,#fffffff0 50%,transparent);transform:translateX(-160%) skewX(-20deg);animation:passa 4.6s 1s ease-in-out infinite}
+.br{position:absolute;width:22px;height:22px;fill:#ffcf0a;opacity:0;animation:pisca 4.6s ease-in-out infinite}
+.br.a{left:49%;top:-3%;animation-delay:1.7s}.br.b{right:3%;top:20%;width:17px;animation-delay:2.4s}.br.c{left:2%;top:58%;width:15px;animation-delay:1.2s}
+h1{margin-top:12px;font-size:17px;font-weight:700;color:#fff;text-shadow:0 1px 6px #04124f}
+@keyframes sobe{from{opacity:0;transform:translateY(22px) scale(.86)}}
+@keyframes passa{0%{transform:translateX(-160%) skewX(-20deg)}38%,100%{transform:translateX(420%) skewX(-20deg)}}
+@keyframes pisca{0%,30%,100%{opacity:0;transform:scale(.2) rotate(0)}12%{opacity:1;transform:scale(1.15) rotate(45deg)}}
+.painel{scroll-margin-top:calc(12px + env(safe-area-inset-top,0px));position:relative;z-index:1;margin-top:-42px}
+.campo{position:relative;padding:4px;border-radius:24px;background:var(--aro);box-shadow:0 4px 0 #9d3e01,0 18px 34px #020a3399;animation:sobe .7s .12s cubic-bezier(.2,.9,.25,1.05) both}
+.visor{position:relative;overflow:hidden;border-radius:20px;background:linear-gradient(180deg,#020a36,#0a1f7c);box-shadow:inset 0 5px 14px #000b;padding:10px 12px 8px 18px}
+.visor label{display:block;font-size:14px;font-weight:600;color:var(--mu)}
+.lin{display:flex;align-items:center;gap:8px}
+.lin span{font-size:25px;font-weight:800;color:#ffdf2e}
+.lin input{flex:1;width:100%;border:0;background:none;outline:0;height:60px;font-size:clamp(36px,11vw,52px);font-weight:900;letter-spacing:-.03em;color:#fff;caret-color:#ffdf2e}
+.campo:focus-within{box-shadow:0 4px 0 #9d3e01,0 0 0 5px #ffe52e73,0 18px 34px #020a3399}
+.lin button{flex:none;width:44px;height:44px;margin-top:-14px;border:0;border-radius:50%;color:#fff;background:linear-gradient(180deg,#4c80ff,#1a49dc);box-shadow:inset 0 1px 0 #b5c9ff,0 3px 0 #020a36;cursor:pointer;display:grid;place-items:center;transition:transform .1s,box-shadow .1s}
+.lin button:active{transform:translateY(3px);box-shadow:none}
+.band{position:relative;display:grid;grid-template-columns:1fr 1fr;margin-top:18px;padding:5px;border-radius:999px;background:var(--nv);box-shadow:inset 0 3px 8px #000a,0 1px 0 #4a74ff;animation:sobe .7s .2s cubic-bezier(.2,.9,.25,1.05) both}
+.band::before{content:"";position:absolute;top:5px;bottom:5px;left:5px;width:calc(50% - 5px);border-radius:999px;background:var(--ouro);box-shadow:inset 0 1px 0 #fff,0 3px 0 #a84a00,0 6px 16px #ffc40059;transition:transform .42s cubic-bezier(.3,1.35,.5,1)}
+.band.elo::before{transform:translateX(100%)}
+.band button{position:relative;min-height:50px;border:0;border-radius:999px;background:none;color:var(--mu);font-size:17px;font-weight:800;cursor:pointer;transition:color .25s}
+.band [aria-pressed=true]{color:#2c1700}
+</style>
+<header class="palco"><div class="logo"><img src="logo-ktole.webp" width="900" height="704" alt="Ktolé Eletromóveis, novos e usados"><div class="luz" aria-hidden="true"></div>
+<svg class="br a" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 0Q11 9 20 10 11 11 10 20 9 11 0 10 9 9 10 0Z"/></svg><svg class="br b" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 0Q11 9 20 10 11 11 10 20 9 11 0 10 9 9 10 0Z"/></svg><svg class="br c" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 0Q11 9 20 10 11 11 10 20 9 11 0 10 9 9 10 0Z"/></svg></div>
+<h1>Simulador de cartão</h1></header>
+<section class="painel w">
+<div class="campo"><div class="visor"><label for="valor">Digite o valor</label><div class="lin"><span aria-hidden="true">R$</span><input id="valor" type="text" inputmode="none" autocomplete="off" value="1.000">
+<button id="limpa" type="button" aria-label="Apagar o valor"><svg width="16" height="16" viewBox="0 0 18 18" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M3 3l12 12M15 3L3 15"/></svg></button></div></div></div>
+<div class="band" id="band" role="group" aria-label="Bandeira do cartão"><button type="button" data-b="vm" aria-pressed="true">Visa / Master</button><button type="button" data-b="elo" aria-pressed="false">Elo</button></div>
+</section>
+<style>
+table{width:100%;margin-top:8px;border-collapse:separate;border-spacing:0 11px;table-layout:fixed}col.n{width:70px}
+thead th{position:sticky;top:0;z-index:2;padding:calc(8px + env(safe-area-inset-top,0px)) 2px 8px;font-size:13px;font-weight:600;line-height:1.3;color:var(--mu);background:var(--fd);box-shadow:-9px 0 var(--fd),9px 0 var(--fd)}
+thead th b{display:block;font-size:clamp(16px,4.6vw,20px);font-weight:800;white-space:nowrap;color:#fff}thead th.p b{color:#ffe22a}
+tbody tr{cursor:pointer;transition:transform .14s;animation:sobe .5s calc(.25s + var(--i)*45ms) cubic-bezier(.2,.9,.25,1.05) both}
+tbody tr.troca{animation:vira .38s calc(var(--i)*22ms) ease-out both}
+@keyframes vira{0%{transform:none}40%{transform:scale(.955);opacity:.6}100%{transform:none;opacity:1}}
+tbody tr:active{transform:translateY(3px) scale(.99)}
+tbody th,tbody td{padding:9px 3px 10px;text-align:center}
+tbody th{border-radius:18px 0 0 18px;font-size:21px;font-weight:900;background:linear-gradient(165deg,#0f2a9b,#04124f);box-shadow:inset 0 1px 0 #4a74ff,0 4px 0 #020a36}
+tbody td{background:linear-gradient(180deg,#fff,#e6eeff);color:#0a2fc0;box-shadow:inset 0 1px 0 #fff,0 4px 0 #8fa9ea}
+tbody td.p{position:relative;border-radius:0 18px 18px 0;color:#2a1600;background:var(--ouro);box-shadow:inset 0 1px 0 #fff,0 4px 0 #a84a00}
+tbody small{display:block;font-size:13px;font-weight:600;line-height:1.35;color:#4a5788}tbody th small{color:var(--mu)}tbody td.p small{color:#573200}
+tbody b{font-size:clamp(17px,4.9vw,23px);font-weight:800;letter-spacing:-.02em;white-space:nowrap}
+.g tbody b{font-size:clamp(13px,3.6vw,20px)}.g tbody small{font-size:clamp(11px,3vw,13px)}.pq{font-size:15px;font-weight:800}
+tr.on{outline:3px solid #ffe52e;outline-offset:3px;border-radius:18px}
+tr.on td.p{overflow:hidden}tr.on td.p::after{content:"";position:absolute;inset:0 auto 0 0;width:40%;background:linear-gradient(90deg,transparent,#ffffffd9,transparent);transform:translateX(-120%) skewX(-18deg);animation:raio .8s .05s ease-out}
+@keyframes raio{to{transform:translateX(340%) skewX(-18deg)}}
+footer{padding:18px 0 calc(30px + env(safe-area-inset-bottom,0px));font-size:13px;color:var(--mu);text-align:center}footer p+p{margin-top:6px}
+</style>
+<main class="w"><table id="tab"><colgroup><col class="n"><col><col></colgroup>
+<thead><tr><th scope="col">Vezes</th><th scope="col"><span id="h1a"></span><b>Você recebe</b></th><th scope="col" class="p"><span id="h2a"></span><b>Você passa</b></th></tr></thead>
+<tbody id="linhas"></tbody></table></main>
+<footer class="w"><p>Taxas Stone conferidas em 25/12/2026, com recebimento no mesmo dia. Pix na maquininha: isento.</p><p>Criado por Gustavo Ferreira Vieira</p></footer>
+<style>
+.tec{position:fixed;z-index:9;left:0;right:0;bottom:0;padding:14px 12px calc(14px + env(safe-area-inset-bottom,0px));border-radius:26px 26px 0 0;background:linear-gradient(180deg,#0b1f80,#030c3d);border-top:3px solid #fdc103;box-shadow:0 -14px 34px #020a36b3;transform:translateY(110%);visibility:hidden;transition:transform .3s cubic-bezier(.2,.9,.25,1),visibility 0s .3s;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.tec.abre{transform:none;visibility:visible;transition:transform .3s cubic-bezier(.2,.9,.25,1)}
+.tec div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:54px;gap:10px 9px;width:min(460px,100%);margin:auto}
+.tec button{border:0;border-radius:15px;font-size:25px;font-weight:800;color:#0a2fc0;background:linear-gradient(180deg,#fff,#dfe8ff);box-shadow:inset 0 1px 0 #fff,0 4px 0 #7f9be6;cursor:pointer;touch-action:manipulation;transition:transform .06s,box-shadow .06s}
+.tec button:active{transform:translateY(4px);box-shadow:0 0 0 #7f9be6}
+.tec .az{padding:0;color:#fff;font-size:clamp(14px,4vw,17px);background:linear-gradient(180deg,#4c80ff,#1a49dc);box-shadow:inset 0 1px 0 #b5c9ff,0 4px 0 #020a36}
+.tec .ok{grid-column:4;grid-row:3/span 2;display:grid;place-content:center;justify-items:center;gap:2px;font-size:20px;color:#2c1700;background:var(--ouro);box-shadow:inset 0 1px 0 #fff,0 4px 0 #a84a00,0 6px 18px #ffc40066}
+body.tc{padding-bottom:300px}
+</style>
+<div class="tec" id="tec" role="group" aria-label="Teclado numérico"><div>
+<button type="button" data-t="1">1</button><button type="button" data-t="2">2</button><button type="button" data-t="3">3</button><button type="button" class="az" data-t="del" aria-label="Apagar um número"><svg width="30" height="22" viewBox="0 0 30 22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2h16a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H10L2 11zM14 7l8 8M22 7l-8 8"/></svg></button>
+<button type="button" data-t="4">4</button><button type="button" data-t="5">5</button><button type="button" data-t="6">6</button><button type="button" class="az" data-t="limpa">Limpar</button>
+<button type="button" data-t="7">7</button><button type="button" data-t="8">8</button><button type="button" data-t="9">9</button><button type="button" class="ok" data-t="ok" aria-label="OK, fechar o teclado"><svg width="38" height="32" viewBox="0 0 38 32" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17l10 10L33 5"/></svg>OK</button>
+<button type="button" data-t=",">,</button><button type="button" data-t="0">0</button><button type="button" data-t="00">00</button>
+</div></div>
+<script>
+{
+// TAXAS em centésimos de % (354 = 3,54%). Ordem: Pix, débito, 1x, 2x ... 21x.
+const TAXAS={
+ vm:[0,135,354,529,609,720,805,854,949,1029,1033,1034,1229,1309,1384,1464,1544,1619,1699,1779,1854,1929,2004],
+ elo:[0,213,508,626,719,812,905,998,1125,1217,1310,1403,1495,1588,1681,1774,1866,1959,2052,2144,2219,2294,2369]
+};
+const $=i=>document.getElementById(i),inp=$('valor'),calmo=matchMedia('(prefers-reduced-motion:reduce)');
+let band='vm',sel=null,quadro=0;
+const R=c=>'R$\u00a0'+(c/100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const recebe=(c,t)=>c-Math.round(c*t/10000);
+const passa=(c,t)=>{let g=Math.floor(c*10000/(10000-t));while(recebe(g,t)<c)g++;while(g>0&&recebe(g-1,t)>=c)g--;return g};
+const cent=()=>{const [a,b='']=inp.value.replace(/\./g,'').split(',');return (+a||0)*100+(+(b+'00').slice(0,2)||0)};
+const arruma=s=>{let [a,...b]=s.replace(/[^\d,]/g,'').split(',');a=a.replace(/^0+(?=\d)/,'').slice(0,6).replace(/\B(?=(\d{3})+$)/g,'.');return b.length?(a||'0')+','+b.join('').slice(0,2):a};
+$('linhas').innerHTML=TAXAS.vm.map((t,i)=>{const n=i-1;return `<tr data-n="${n}" style="--i:${Math.min(i,8)}"><th scope="row">${n>0?n+'x':`<span class="pq">${n?'Pix':'Débito'}</span>`}<small></small></th><td><b></b><small></small></td><td class="p"><b></b><small></small></td></tr>`}).join('');
+const linhas=[...$('linhas').rows].map(tr=>{const s=tr.querySelectorAll('small'),b=tr.querySelectorAll('b');return {tr,n:+tr.dataset.n,taxa:s[0],r:b[0],rp:s[1],p:b[1],pp:s[2],vr:0,vp:0}});
+function desenha(anima=true){
+ cancelAnimationFrame(quadro);
+ const c=cent();
+ $('h1a').textContent=c?'Passando '+R(c):'Passando';$('h2a').textContent=c?'Para receber '+R(c):'Para receber';
+ $('tab').classList.toggle('g',c>=5000000);$('band').classList.toggle('elo',band==='elo');
+ document.querySelectorAll('[data-b]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.b===band));
+ linhas.forEach((l,i)=>{
+  const t=TAXAS[band][i],parc=x=>!c?'':l.n>1?l.n+'x '+R(Math.round(x/l.n)):l.n>0?'à vista':l.n?'cai na hora':'no débito';
+  l.taxa.textContent=t?(t/100).toFixed(2).replace('.',',')+'%':'grátis';
+  l.dr=l.vr;l.dp=l.vp;l.ar=recebe(c,t);l.ap=passa(c,t);l.rp.textContent=parc(c);l.pp.textContent=parc(l.ap);l.tr.classList.toggle('on',l.n===sel)});
+ const poe=k=>linhas.forEach(l=>{l.vr=k<1?Math.round(l.dr+(l.ar-l.dr)*k):l.ar;l.vp=k<1?Math.round(l.dp+(l.ap-l.dp)*k):l.ap;l.r.textContent=c?R(l.vr):'–';l.p.textContent=c?R(l.vp):'–'});
+ if(!anima||!c||calmo.matches)return poe(1);
+ const t0=performance.now(),passo=t=>{const k=Math.min(1,Math.max(0,(t-t0)/320));poe(k<1?1-(1-k)**3:1);if(k<1)quadro=requestAnimationFrame(passo)};
+ quadro=requestAnimationFrame(passo);
+}
+const guarda=()=>{try{localStorage.setItem('ktole-sim-valor',inp.value)}catch(e){}};
+inp.addEventListener('input',e=>{
+ let s=inp.value,k=inp.selectionStart;
+ if(e.inputType==='insertFromPaste'||e.inputType==='insertReplacementText'){if(!s.includes(',')&&/\.\d{1,2}$/.test(s))s=s.replace(/\.(\d{1,2})$/,',$1')}
+ else if(e.data==='.')s=s.slice(0,k-1)+(s.includes(',')?'':',')+s.slice(k);
+ const antes=s.slice(0,k).replace(/[^\d,]/g,'').length;
+ inp.value=arruma(s);
+ let i=0,q=0;while(i<inp.value.length&&q<antes){if(inp.value[i]!=='.')q++;i++}
+ inp.setSelectionRange(i,i);desenha();guarda();
+});
+// Teclado próprio: o do iPhone não aceita botão de OK. O primeiro número digitado troca o valor antigo.
+const tec=$('tec');let novo=false;
+const abre=()=>{if(tec.classList.contains('abre'))return;novo=true;tec.classList.add('abre');document.body.classList.add('tc');
+ document.querySelector('.painel').scrollIntoView({block:'start',behavior:calmo.matches?'auto':'smooth'})};
+const fecha=()=>{tec.classList.remove('abre');document.body.classList.remove('tc');inp.blur()};
+inp.addEventListener('focus',()=>{abre();if(matchMedia('(pointer:fine)').matches)setTimeout(()=>inp.select(),0)});
+inp.addEventListener('click',abre);
+inp.addEventListener('input',()=>{novo=false});
+inp.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key==='Escape')fecha()});
+tec.addEventListener('mousedown',e=>e.preventDefault());
+tec.addEventListener('click',e=>{
+ const k=e.target.closest('[data-t]')?.dataset.t;if(!k)return;
+ if(k==='ok')return fecha();
+ let v=inp.value;
+ if(k==='limpa')v='';
+ else if(k==='del')v=v.replace(/\./g,'').slice(0,-1);
+ else{if(novo)v='';v=k===','&&v.includes(',')?v:v+k}
+ novo=false;inp.value=arruma(v);inp.setSelectionRange?.(inp.value.length,inp.value.length);desenha();guarda();
+});
+document.addEventListener('pointerdown',e=>{if(tec.classList.contains('abre')&&!e.target.closest('#tec,.painel,#tab'))fecha()});
+$('limpa').addEventListener('click',()=>{inp.value='';desenha();guarda();inp.focus();abre();novo=false});
+$('band').addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(!b||b.dataset.b===band)return;band=b.dataset.b;
+ linhas.forEach(l=>l.tr.classList.remove('troca'));void $('linhas').offsetWidth;linhas.forEach(l=>l.tr.classList.add('troca'));desenha()});
+$('linhas').addEventListener('click',e=>{const l=e.target.closest('tr');if(l){sel=+l.dataset.n===sel?null:+l.dataset.n;linhas.forEach(x=>x.tr.classList.toggle('on',x.n===sel))}});
+const hot=window.claude?.hot;
+const inicia=d=>{
+ let v=d?.v;if(v==null)try{v=localStorage.getItem('ktole-sim-valor')}catch(e){}
+ if(v)inp.value=arruma(v);
+ if(d?.b in TAXAS)band=d.b;if(Number.isInteger(d?.s))sel=d.s;desenha(false)};
+hot?.snapshot?.(()=>({v:inp.value,b:band,s:sel}));
+desenha(false);
+if(hot?.ready)hot.ready(inicia);else inicia(hot?.data);
+}
+</script>
+</body>
+</html>
